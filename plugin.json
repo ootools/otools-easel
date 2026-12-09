@@ -27,5 +27,6 @@
   "summary": "画像驱动的社媒内容工作台（移植自 ZJU-REAL/Easel）：账号画像、技能库与发现/策划/创作对话，一条工作流做到成稿。",
   "uuid": "otools-easel",
   "version": "0.1.0",
+  "spaceStorageVersion": 1,
   "openSourceUrl": "https://github.com/ootools/otools-easel"
 }

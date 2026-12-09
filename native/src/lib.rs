@@ -15,6 +15,7 @@ pub mod orchestration;
 pub mod publishing;
 pub mod settings;
 pub mod skills;
+mod space_migration;
 pub mod router;
 pub mod storage;
 pub mod trends;
@@ -84,6 +85,15 @@ fn invoke_impl(input_ptr: *const u8, input_len: usize, output_len: *mut usize) -
     };
     if !plugin_dir.is_empty() {
         workspace::set_plugin_dir(&plugin_dir);
+    }
+    // 宿主统一数据空间：首次拿到新根时迁移 legacy (~/.otools/easel) 数据，
+    // 并让 project_root() 走新根。独立 APP 模式不注入，保持 legacy。
+    if let Some(root) = parsed.get("pluginDataDir").and_then(Value::as_str) {
+        if !root.is_empty() && std::path::Path::new(root).is_absolute() {
+            let path = std::path::Path::new(root);
+            space_migration::migrate("otools-easel", path);
+            std::env::set_var("OTOOLS_EASEL_ROOT", path);
+        }
     }
     let response = dispatch(&method, payload);
     let mut output = serde_json::to_vec(&response)
